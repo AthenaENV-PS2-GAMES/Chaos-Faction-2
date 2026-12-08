@@ -7,6 +7,7 @@
 !/athena.ini
 !/assets/
 !/dist/
+!/native/
 
 /assets/*
 !/assets/atlas.bin
@@ -32,3 +33,18 @@
 
 /dist/*
 !/dist/BREW_000.04.Chaos Faction 2.iso
+
+/native/*
+!/native/app/
+!/native/flashstage/
+
+/native/app/**
+!/native/app/**/
+!/native/app/**/*.c
+!/native/app/**/*.h
+/native/app/gen/bench_gen.*
+
+/native/flashstage/*
+!/native/flashstage/module.json
+!/native/flashstage/include/
+!/native/flashstage/native/

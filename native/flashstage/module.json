@@ -1,0 +1,34 @@
+{
+  "id": "flashstage",
+  "name": "FlashStage",
+  "description": "Chaos Faction 2 display-list renderer: matrix and color-transform concatenation over a shared node buffer, atlas quads, masks and additive blending.",
+  "category": "Graphics",
+  "version": "1.0.0",
+  "required": false,
+  "default": false,
+  "sources": [
+    "native/flashstage.c",
+    "native/fs_core.c"
+  ],
+  "dependencies": {
+    "modules": [
+      "graphics",
+      "image",
+      "profiler"
+    ],
+    "iop": [],
+    "ee_libs": []
+  },
+  "quickjs": {
+    "sources": [
+      "quickjs/ath_flashstage.c",
+      "quickjs/cf2_alloc.c",
+      "quickjs/cf2_rpctrace.c",
+      "quickjs/cf2_bench.c"
+    ],
+    "module_name": "FlashStage",
+    "global_alias": "FlashStage",
+    "init_func": "athena_flashstage_init"
+  },
+  "types": "flashstage.d.ts"
+}

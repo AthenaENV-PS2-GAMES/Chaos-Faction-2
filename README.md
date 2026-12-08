@@ -10,6 +10,24 @@ A native PlayStation 2 port of Chaos Faction 2 built with AthenaENV. This reposi
 
 In menus, use the D-pad to navigate, Cross to confirm, and Circle to go back. Press START to pause a match or skip the intro. In the editor, the right analog stick moves the cursor.
 
+## Source code
+
+- [`native/app/`](native/app/) contains the C game runtime, including input, audio, saving, and the generated C game logic in [`native/app/gen/`](native/app/gen/).
+- [`native/flashstage/`](native/flashstage/) contains the renderer and its AthenaENV module definition.
+
+To build, use a clean AthenaENV checkout at commit `4b28bfd920907b64d2491f4d98311d1db19ff75b` with the PS2 toolchain configured. Set `ATHENA_CHECKOUT` to that directory, then run these commands from the port directory.
+
+```sh
+cp -R native/app "$ATHENA_CHECKOUT/src/cf2app"
+cp -R native/flashstage "$ATHENA_CHECKOUT/src/modules/flashstage"
+cd "$ATHENA_CHECKOUT"
+node tools/modules.js configure --modules=flashstage,archive,loop,cdrom,color,draw,font,gamepad,image,iop,memcard,screen,sound,system,timer,usbmass,video
+app_sources=$(find src/cf2app -name '*.c' | sort | paste -sd ' ' -)
+make RUNTIME=native EE_BIN_PREF=cf2 "APP_SRCS=$app_sources"
+```
+
+The build produces `bin/cf2.elf`.
+
 ## Credits
 
 Original game by Dissolute Productions, sponsored by Armor Games. AthenaENV runtime by Daniel Santos and contributors. [Notices](NOTICE) · [AthenaENV license](LICENSE.Athena.txt)
