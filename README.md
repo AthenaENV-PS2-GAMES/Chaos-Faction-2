@@ -1,15 +1,15 @@
 # Chaos Faction 2 — PS2
 
-Port nativo de Chaos Faction 2 para PlayStation 2 com AthenaENV. Este repositório contém a versão jogável r19.
+A native PlayStation 2 port of Chaos Faction 2 built with AthenaENV. This repository contains the playable r19 release.
 
-## Como jogar
+## How to play
 
-- **PS2 com OPL.** Copie [a ISO](dist/BREW_000.04.Chaos%20Faction%202.iso) para a pasta `DVD/` da unidade usada pelo OPL. Abra **Chaos Faction 2** na lista de jogos.
-- **PS2 pelo ELF.** Copie `cf2.elf`, `athena.ini` e a pasta `assets/` para o mesmo diretório no dispositivo de armazenamento. Execute `cf2.elf` no wLaunchELF.
-- **PCSX2.** Abra a ISO diretamente no emulador.
+- **PS2 with OPL.** Copy the ISO to the `DVD/` folder on the drive used by OPL. Select **Chaos Faction 2** from the game list. [ISO file](dist/BREW_000.04.Chaos%20Faction%202.iso)
+- **PS2 with wLaunchELF.** Copy `cf2.elf`, `athena.ini`, and the `assets/` folder to the same directory on your storage device. Launch `cf2.elf` from wLaunchELF.
+- **PCSX2.** Open the ISO directly in the emulator.
 
-Nos menus, use o direcional para navegar, X para confirmar e O para voltar. START pausa a partida e pula a introdução. No editor, o analógico direito move o cursor.
+In menus, use the D-pad to navigate, Cross to confirm, and Circle to go back. Press START to pause a match or skip the intro. In the editor, the right analog stick moves the cursor.
 
-## Créditos
+## Credits
 
-Jogo original de Dissolute Productions, patrocinado pela Armor Games. Runtime AthenaENV de Daniel Santos e colaboradores. [Avisos](NOTICE) · [Licença do AthenaENV](LICENSE.Athena.txt)
+Original game by Dissolute Productions, sponsored by Armor Games. AthenaENV runtime by Daniel Santos and contributors. [Notices](NOTICE) · [AthenaENV license](LICENSE.Athena.txt)
