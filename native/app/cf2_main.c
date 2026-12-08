@@ -113,7 +113,7 @@ static int have_tour;
 extern uint32_t fs_blur_captures, fs_blur_captures_alpha;
 extern uint32_t rs_quads, rs_batches, rs_render_cyc, rs_submit_cyc, rs_frames, rs_brk_page, rs_brk_add, rs_brk_full;
 int cf2_diag;   /* periodic CF2_PERF/AUDIO/PAGES and CF2_SLOWSND lines: test runs (cf2_tour.txt) only */
-static struct { int pads[2]; float mx, my; int click, release; } inj;
+static struct { int pads[CF2_LOCAL_PLAYERS]; float mx, my; int click, release; } inj;
 
 static void plan_add(int t, int op, int a, int b, const char *name) {
     if (n_plan == 256) return;
@@ -146,7 +146,7 @@ static int load_tour(void) {
             plan_add(t + 5, P_CLICK, 0, 0, NULL);
             t += 5;
         } else if (!strcmp(op, "view")) plan_add(t, P_VIEW, 0, 0, arg);
-        else if (!strcmp(op, "pad")) plan_add(t, P_PAD, (int)strtol(arg, NULL, 0), 0, NULL);
+        else if (!strcmp(op, "pad")) plan_add(t, P_PAD, (int)strtol(arg, NULL, 0), b > 0 ? b - 1 : 0, NULL);
         else if (!strcmp(op, "key")) { plan_add(t, P_KEYDOWN, atoi(arg), 0, NULL); plan_add(t + 4, P_KEYUP, atoi(arg), 0, NULL); }
         else if (!strcmp(op, "dbg")) plan_add(t, P_DBG, atoi(arg), 0, NULL);
         else if (!strcmp(op, "arm")) plan_add(t, P_ARM, atoi(arg), 0, NULL);
@@ -196,8 +196,7 @@ static int tour_frame(void) {
                                          {0x20, PAD_SQUARE}, {0x40, PAD_CIRCLE}};
             int m = 0;
             for (int k = 0; k < 7; k++) if (p->a & map[k][0]) m |= map[k][1];
-            inj.pads[0] = m;
-            inj.pads[1] = 0;
+            if ((unsigned)p->b < CF2_LOCAL_PLAYERS) inj.pads[p->b] = m;
             break;
         }
         case P_DBG: {
@@ -256,7 +255,7 @@ static const int PLAY_MAP[][2] = {{PAD_LEFT, 1}, {PAD_RIGHT, 2}, {PAD_UP, 3}, {P
 #define CURSOR_SPEED 9
 static int cursor_on = 1, moved;
 static float cur_x = 400, cur_y = 300;
-static uint8_t held[256];
+static uint8_t held[CF2_INPUT_KEYS];
 
 static int pad_btn(int i, int b) { return have_tour ? (inj.pads[i] & b) != 0 : athena_gamepad_core_pressed(i, (uint16_t)b); }
 
@@ -349,6 +348,13 @@ static void menu_nav(void) {
 
 static void input_poll(void) {
     athena_gamepad_core_update();
+    unsigned connected = 0;
+    if (athena_gamepad_core_multitap(0) || athena_gamepad_core_multitap(1)) {
+        for (int i = 0; i < CF2_LOCAL_PLAYERS; i++)
+            if (athena_gamepad_core_connected(i)) connected |= 1u << i;
+    }
+    if (cf2_diag && multitap_players != connected) printf("CF2_MULTITAP mask=%u\n", connected);
+    multitap_players = connected;
     Obj *r = player.root;
     {
         static int start_was;   /* START's press edge, tracked in play too (the press that pauses must not resume) */
@@ -356,11 +362,14 @@ static void input_poll(void) {
         start_edge = start && !start_was;
         start_was = start;
     }
-    uint8_t want[256] = {0};
+    uint8_t want[CF2_INPUT_KEYS] = {0};
     cursor_on = !playing();
     if (!cursor_on) {
-        for (int i = 0; i < 2; i++) {
-            if (i == 1 && rt_truthy(rt_get(vobj(r), rt_atomz("single")))) break;
+        unsigned joined = (unsigned)rt_toint32(rt_get(vobj(r), rt_atomz("multitapPlayers")));
+        joined &= multitap_players;
+        for (int i = 0; i < CF2_LOCAL_PLAYERS; i++) {
+            if (i == 1 && rt_truthy(rt_get(vobj(r), rt_atomz("single")))) continue;
+            if (i >= 2 && !(joined & (1u << i))) continue;
             AthenaGamepadStick st = {0, 0};
             if (!have_tour) st = athena_gamepad_core_stick(i, false);
             for (unsigned k = 0; k < sizeof PLAY_MAP / sizeof PLAY_MAP[0]; k++) {
@@ -369,10 +378,10 @@ static void input_poll(void) {
                 if (!on && slot == 2) on = st.x > 0.5f;
                 if (!on && slot == 3) on = st.y < -0.6f;
                 if (!on && slot == 4) on = st.y > 0.6f;
-                char key[8];
-                snprintf(key, sizeof key, "%c%d", i == 0 ? 'c' : 'm', slot);
-                float code = rt_tonum(rt_get(vobj(r), rt_atomz(key)));
-                if (on && code > 0 && code < 256) want[(int)code] = 1;
+                if (on) {
+                    int code = player_key_code(i + 1, slot);
+                    if (code) want[code] = 1;
+                }
             }
         }
     } else {
@@ -383,8 +392,11 @@ static void input_poll(void) {
         if (pad_btn(0, PAD_START)) want[13] = 1;
     }
     /* releases in press order is what the JS Map gives; held codes are few, ascending order is close enough */
-    for (int c = 0; c < 256; c++) if (held[c] && !want[c]) { held[c] = 0; key_up(c); }
-    for (int c = 0; c < 256; c++) if (want[c] && !held[c]) { held[c] = 1; key_down(c, c); }
+    for (int c = 0; c < CF2_INPUT_KEYS; c++) if (held[c] && !want[c]) { held[c] = 0; key_up(c); }
+    for (int c = 0; c < CF2_INPUT_KEYS; c++) if (want[c] && !held[c]) {
+        held[c] = 1;
+        key_down(c, c < CF2_KEYBOARD_KEYS ? c : 0);
+    }
     float nx = roundf(cur_x), ny = roundf(cur_y);
     moved = nx != player.mouse_x || ny != player.mouse_y;
     mouse_move(nx, ny);
@@ -582,6 +594,7 @@ int athena_main(int argc, char **argv) {
     }
     boot_progress(0.05f);
     athena_gamepad_core_init();
+    athena_gamepad_core_set_drivers((AthenaGamepadDrivers){ .multitap = true });
     js_runtime_init();
     clip_runtime_init();
     uint32_t tb = cf2_now_ms();

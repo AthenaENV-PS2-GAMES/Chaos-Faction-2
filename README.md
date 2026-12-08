@@ -1,6 +1,6 @@
 # Chaos Faction 2 — PS2
 
-A native PlayStation 2 port of Chaos Faction 2 built with AthenaENV. This repository contains the playable r19 release.
+A native PlayStation 2 port of Chaos Faction 2 built with AthenaENV. This repository contains the playable release.
 
 ## How to play
 
@@ -9,6 +9,10 @@ A native PlayStation 2 port of Chaos Faction 2 built with AthenaENV. This reposi
 - **PCSX2.** Open the ISO directly in the emulator.
 
 In menus, use the D-pad to navigate, Cross to confirm, and Circle to go back. Press START to pause a match or skip the intro. In the editor, the right analog stick moves the cursor.
+
+### Local multiplayer
+
+Deathmatch supports up to four local players over a PS2 Multitap. Connect the controllers before starting the match and enable the corresponding player slots on the player selection screen. A connected controller takes over its enabled slot. P3 and P4 remain CPU opponents when their slots are enabled without a matching controller. Player 1 controls the menus.
 
 ## Source code
 

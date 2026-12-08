@@ -9,7 +9,8 @@
 
 struct Btn { int state, cid, idx; };
 
-uint8_t key_state[256];
+uint8_t key_state[CF2_INPUT_KEYS];
+unsigned multitap_players;
 int last_key, last_ascii;
 V key_listeners, mouse_listeners;   /* arrays (Key/Mouse.addListener) */
 extern V player_drag;
@@ -270,7 +271,8 @@ static int key_press_code(const char *ev) {
 }
 
 void key_down(int code, int ascii) {
-    key_state[code & 255] = 1;
+    if ((unsigned)code >= CF2_INPUT_KEYS) return;
+    key_state[code] = 1;
     last_key = code;
     last_ascii = ascii;
     broadcast("keyDown", NULL, key_listeners, "onKeyDown");
@@ -289,9 +291,20 @@ void key_down(int code, int ascii) {
 }
 
 void key_up(int code) {
-    key_state[code & 255] = 0;
+    if ((unsigned)code >= CF2_INPUT_KEYS) return;
+    key_state[code] = 0;
     last_key = code;
     broadcast("keyUp", NULL, key_listeners, "onKeyUp");
+}
+
+int player_key_code(int player_id, int action) {
+    if (player_id < 1 || player_id > CF2_LOCAL_PLAYERS || action < 1 || action > CF2_PLAYER_ACTIONS) return 0;
+    if (player_id > 2 && action != 7)
+        return CF2_KEYBOARD_KEYS + (player_id - 3) * CF2_PLAYER_ACTIONS + action - 1;
+    char name[4];
+    snprintf(name, sizeof name, "%c%d", player_id == 2 ? 'm' : 'c', action);
+    int code = rt_toint32(rt_get(vobj(player.root), rt_atomz(name)));
+    return code > 0 && code < CF2_KEYBOARD_KEYS ? code : 0;
 }
 
 void bounds_point_local(Obj *clip, float x, float y, float *ox, float *oy);

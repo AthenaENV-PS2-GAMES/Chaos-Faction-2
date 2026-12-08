@@ -587,7 +587,13 @@ NATIVE(g_target_path) { UNUSED; return is_clip(ARG(0)) ? rt_get(ARG(0), A_("_tar
 NATIVE(g_number_to_string) { UNUSED; return vstr(rt_tostr(ARG(0))); }
 
 /* ================= Key / Mouse / Selection ================= */
-NATIVE(k_is_down) { UNUSED; return vbool(key_state[rt_toint32(ARG(0)) & 255] != 0); }
+NATIVE(k_is_down) {
+    UNUSED;
+    unsigned code = (unsigned)rt_toint32(ARG(0));
+    return vbool(code < CF2_INPUT_KEYS && key_state[code] != 0);
+}
+NATIVE(k_player_code) { UNUSED; return vint(player_key_code(rt_toint32(ARG(0)), rt_toint32(ARG(1)))); }
+NATIVE(k_multitap_players) { UNUSED; return vint((int)multitap_players); }
 NATIVE(k_get_code) { UNUSED; return vint(last_key); }
 NATIVE(k_get_ascii) { UNUSED; return vint(last_ascii); }
 static V listener_add(V list, V l) {
@@ -1037,6 +1043,7 @@ void globals_init(void) {
     static const int kc[] = {8, 20, 17, 46, 40, 35, 13, 27, 36, 45, 37, 34, 33, 39, 16, 32, 9, 38};
     for (int i = 0; i < 18; i++) set(key, kn[i], vint(kc[i]));
     def(key, "isDown", k_is_down); def(key, "getCode", k_get_code); def(key, "getAscii", k_get_ascii);
+    def(key, "playerCode", k_player_code); def(key, "multitapPlayers", k_multitap_players);
     def(key, "isToggled", g_false); def(key, "addListener", k_add); def(key, "removeListener", k_remove);
     set(G, "Key", vobj(key));
     static const char *const mn[] = {"hide", "show", "addListener", "removeListener"};
