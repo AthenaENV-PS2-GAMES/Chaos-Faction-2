@@ -10,6 +10,7 @@
 
 #define DIR "/CHAOSFAC2"
 #define ICON "icon.ico"
+#define LEGACY_ICON_BYTES 33688u
 
 static AthenaMemcardJob *job;
 static int prepared;
@@ -44,15 +45,17 @@ char *save_hw_read(const char *name, size_t *len) {
 static void ensure_dir(void) {
     AthenaMemcardEntry e;
     if (athena_memcard_stat(0, DIR, &e) != ATHENA_MEMCARD_OK) athena_memcard_mkdir(0, DIR, false);
-    if (athena_memcard_stat(0, DIR "/" ICON, &e) == ATHENA_MEMCARD_OK) return;
-    size_t n;
-    char src[256];
-    snprintf(src, sizeof src, "assets/save/" ICON);
-    uint8_t *ico = cf2_read_file(src, &n);
-    if (!ico) return;
-    AthenaMemcardWriteOptions o = {0};
-    athena_memcard_write_file(0, DIR "/" ICON, ico, n, &o);
-    free(ico);
+    AthenaMemcardWriteOptions o = { .atomic = true };
+    /* The r19 tile can be replaced at the same path, keeping the existing icon.sys and save data. */
+    if (athena_memcard_stat(0, DIR "/" ICON, &e) != ATHENA_MEMCARD_OK || e.size == LEGACY_ICON_BYTES) {
+        size_t n;
+        uint8_t *ico = cf2_read_file("assets/save/" ICON, &n);
+        if (!ico) return;
+        int result = athena_memcard_write_file(0, DIR "/" ICON, ico, n, &o);
+        free(ico);
+        if (result < 0) return;
+    }
+    if (athena_memcard_stat(0, DIR "/icon.sys", &e) == ATHENA_MEMCARD_OK) return;
     AthenaMemcardIconSys sys;
     athena_memcard_icon_sys_defaults(&sys);
     sys.title = "Chaos Faction 2";
