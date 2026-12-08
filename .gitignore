@@ -33,6 +33,11 @@
 
 /dist/*
 !/dist/BREW_000.04.Chaos Faction 2.iso
+!/dist/ART/
+
+/dist/ART/*
+!/dist/ART/BREW_000.04_*.jpg
+!/dist/ART/BREW_000.04_*.png
 
 /native/*
 !/native/app/

@@ -4,7 +4,7 @@ A native PlayStation 2 port of Chaos Faction 2 built with AthenaENV. This reposi
 
 ## How to play
 
-- **PS2 with OPL.** Copy the ISO to the `DVD/` folder on the drive used by OPL. Select **Chaos Faction 2** from the game list. [ISO file](dist/BREW_000.04.Chaos%20Faction%202.iso)
+- **PS2 with OPL.** Copy the ISO to the `DVD/` folder on the drive used by OPL. For cover art and screenshots, copy the artwork files to the `ART/` folder on the same drive. Select **Chaos Faction 2** from the game list. [ISO file](dist/BREW_000.04.Chaos%20Faction%202.iso) · [OPL artwork](dist/ART/)
 - **PS2 with wLaunchELF.** Copy `cf2.elf`, `athena.ini`, and the `assets/` folder to the same directory on your storage device. Launch `cf2.elf` from wLaunchELF.
 - **PCSX2.** Open the ISO directly in the emulator.
 
