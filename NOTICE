@@ -1,0 +1,7 @@
+Chaos Faction 2 is an original game by Dissolute Productions (sponsored by Armor Games). The supplied SWF and its extracted graphics, music and sound effects remain the property of their original authors. No license for those assets is granted by this port. This is a non-commercial fan reconstruction for PlayStation 2.
+
+AthenaENV is copyright Daniel Santos and contributors and is distributed under the MIT license (see LICENSE.Athena.txt). The bundled cf2.elf contains the native port built with AthenaENV and FlashStage.
+
+Text drawn with the SWF's embedded fonts uses glyphs rasterised from those fonts. Text the SWF sets in system fonts (Verdana, Arial, Tahoma) uses DejaVu / Liberation substitutes, which are distributed under their own free licenses.
+
+The original SWF has SHA-256 b964fbe7a3b60f0bf00ff78d1a2fe16c2ea47ecc61bd0ea07b46c5236294e6a3. Decompiled reference material is used as analysis evidence and is not included in the disc image.

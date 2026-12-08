@@ -1,0 +1,1165 @@
+
+loadData
+ngapi
+adloader
+loaderbm
+d
+p
+dp
+frame1
+ag
+frame2
+eon
+frame3
+brain
+frame4
+geier
+asdasd
+intrograve
+bg2
+introzoom1
+introzoom2
+bg
+fire
+introzoom3
+introzoom4
+introchaos
+introfaction
+introtwo
+musiccontrol
+root2
+menu main
+gamedesc
+menu start
+game type
+type selected
+players
+prevbutton
+nextbutton
+type selected 2
+teambox
+dm settings
+dm settings 2
+ls
+level select
+from menu main
+to menu main
+achievements
+achievements2
+menu settings
+settings
+levelEdit
+LE
+LEsuggest
+all
+wkwClips
+timer
+fpsDisplay
+game
+blank
+endgame
+blank2
+endbossani
+endsequence
+endchar
+txt
+adBox
+adbg
+warning
+alert
+import
+share
+<p align="center"><font face="Technical" size="20" color="#ffffff" letterSpacing="0.000000" kerning="0">stuff</font></p>
+stuff
+<p align="center"></p>
+yes
+no
+txt2
+medal_name
+medal unlocked!
+medal_value
+100pts
+icon
+closeme
+shadow
+c
+b
+t
+l
+r
+tl
+tr
+bl
+br
+background
+connecting
+connected
+done
+Loaded
+50
+Resurrecting Zombies...
+stats
+btn
+delay
+CF1 Classic: Ninja Town
+container
+<p align="left"><font face="arial" size="20" color="#d5d5d5" letterSpacing="0.000000" kerning="0"><b>New level available! </b></font></p>
+newsflash
+body
+heading
+hit
+b2
+blow
+ball
+z
+shell
+f
+m
+P1
+Dynasty!
+survival
+s2
+_parent.pdisp
+P2
+pointer
+id
+hair
+none
+farmer
+knight
+pirate
+builder
+cowboy
+baseball
+headband
+plunger
+tail
+hat
+g
+squish
+box
+banana
+coconut
+Random
+attack
+fall
+dead
+mouth
+eyes
+chainsaw
+gloves
+c1
+eyes1
+eyes2
+suicide
+tween
+a
+landed
+break
+0
+end
+lives
+6
+x
+l1
+l2
+l3
+l4
+l5
+go
+go2
+flagTime
+99:99
+_parent.flagTime
+9:99
+TEAM 1
+eyesclip
+kills
+puGlow
+bar
+healthframe
+p1
+p2
+p3
+p4
+lives1
+lives2
+lives3
+lives4
+lives5
+p5
+teamtxt
+team
+scoretxt
+livesbar
+vs1
+vs2
+active
+out
+HIGH
+MEDIUM
+LOW
+T
+D
+<SPACE BAR>
+<SHIFT>
+X
+Z
+<DOWN ARROW>
+<UP ARROW>
+<RIGHT ARROW>
+<LEFT ARROW>
+100
+Flame Throwe
+Flame Thrower
+ed
+kbtoggle
+c8
+c9
+c7
+c10
+c6
+c5
+c4
+c3
+c2
+cratestxt
+closebtn
+musicVoltxt
+masterVoltxt
+pustxt
+w1
+w14
+w16
+w20
+w22
+w23
+w27
+w29
+w32
+w34
+w24
+w10
+w8
+w33
+w37
+w38
+w19
+w28
+w6
+w39
+w4
+w25
+w30
+w15
+w21
+w35
+w3
+w36
+w7
+w18
+w12
+w2
+w11
+w13
+w5
+w17
+w40
+w26
+w41
+w42
+w31
+w9
+w43
+w44
+w45
+w customize
+unpause
+pID
+ani
+_parent.rank
+1
+Name
+P1: Captain Black
+suicides
+999
+deaths
+skill
+lh
+3
+TKs
+time1
+12
+time2
+10.99
+9
+99
+10
+2
+fight
+ready
+game over
+time
+buttons
+P1: Awesome Face
+_root.winner
+CONTINUE
+Anger Management
+<p align="left"><font face="technical" size="18" color="#ffffff" letterSpacing="0.000000" kerning="1">Hold the plunger for 15 seconds in a row (not on a custom level, and P2 is not Keyboard 2)</font></p>
+titletxt
+desctxt
+bodyclip
+handsclip
+Awesome Face
+txtCharacter
+.357 Magnum
+txtWeapon
+next
+cheer
+pop
+skipIntro
+dmSettings2
+scores
+end2
+15,632
+ABCDEFGHIJKLMNOPQ
+rank
+minscore
+record
+nametxt
+submit
+submitting
+submitted
+low
+error
+15
+1:23
+challengers
+score
+check dead
+gameover
+weapon
+character
+wc
+level
+listener
+asd
+lose
+lose2
+win
+win2
+unlocking
+car
+Cap'n Black
+ind
+hand
+feet
+tip
+f2
+start
+saw
+rarm
+larm
+normal
+peck
+walk
+flap
+waving
+blockSnd
+drop animation
+area
+lleg
+rleg
+w
+wave
+code2
+code
+block
+duck
+unduck
+jump
+code3
+fall2
+fallshock
+overedge
+die
+die2
+dieup
+diefall
+deadshock
+angel
+nattack
+punch1
+punch3
+punch2
+punch4
+jump punch
+kick1
+kick2
+impact
+kick3
+jump kick
+stomp
+stomping
+boost
+siding
+side
+roll
+recover
+flinch
+ledge
+ledge1
+ledge out
+wattack
+katana1
+katana2
+katana3
+katana4
+plank1
+plank2
+uzi
+rifle1
+magnum
+chain
+gl1
+gl2
+chain fire
+shotgun
+shotgun load
+shotgun load 2
+canon
+bowling ball
+freeze
+ninja star1
+ninja star2
+bomb
+baseball bat
+taser
+crossbow
+blow dart
+gun
+sniper rifle
+mallet
+stick bomb
+flame
+mine
+chainsaw start
+chainsaw1
+chainsawattacksnd
+chainsaw2
+RPG
+trampoline
+mouse trap
+hm
+sword3
+sword4
+sword1
+sword2
+drop
+drop2
+decoycrate
+pitchfork1
+pitchfork2
+raygun
+spear1
+spear2
+item throw
+trident1
+trident2
+slingshot
+cutlass1
+cutlass2
+cutlass3
+cutlass4
+vampire
+vampire2
+rake1
+rake2
+chicken
+net
+anvil
+snowball
+fish1
+fish2
+fish3
+fish4
+porter
+detonate
+darkenergy1
+darkenergy2
+ragepunch1
+ragepunch2
+ragepunch3
+ragekick1
+ragekick2
+ragekick3
+flip
+taunt
+taunt1
+taunt2
+taunt5
+taunt6
+taunt3
+taunt4
+wall
+lines
+dragNode
+delbtn
+enlargebtn
+Enter the URL of the image:
+Copy:
+item
+vs
+plat
+hitarea
+beam
+dragNodeR
+dragNodeL
+Pop
+_parent.n
+8
+foot2
+foot1
+random
+Knight
+char
+charlist
+disable
+hands
+preset
+locked
+page 1/4
+b3
+b4
+b5
+b6
+b7
+b8
+b9
+b1
+p6
+p7
+p8
+p9
+preview
+cname
+x2
+x5
+crash
+floor
+f1
+first
+ff2
+ff1
+f3
+f4
+f5
+f6
+last
+f7
+_parent.s
+mask
+ff4
+ff9
+ff5
+campaign
+0/15
+18,124
+5/10
+in
+noani
+prev
+ptype
+b10
+combo
+disabletip
+enable
+_root.minutes
+_root.seconds
+00
+_root.minutes2
+_root.seconds2
+30
+_root.deathmatchLives
+5
+_root.deathmatchKills
+minutes
+seconds
+minutes2
+seconds2
+t2
+t3
+t1
+single
+ZONE 1
+t4
+custom
+desc
+Our battalion has been all but wiped out, and it is up to you and your one remaining fellow guardsman to defend the battlement.
+_parent.title
+Scaffold Scuffle
+Space Station
+padlock
+tick
+list
+<Empty Slot>
+name2
+name3
+name4
+name1
+Chaosseum
+ZZZZZZZZZ
+pIDs
+ltxt
+plats
+gapline
+slots
+musicprev
+bgClip
+musicClip
+construct
+bounce
+hurt
+happy
+shocked
+ripple
+open
+close
+abclips
+s3
+s4
+s5
+s6
+s1
+off
+on
+down1
+down
+up
+crane1
+crane3
+crane2
+top
+ff3
+ff6
+dir1
+dir2
+conveyor1
+conveyor2
+wires
+smash
+Items
+pmark1
+pmark2
+pmark3
+pmark4
+pmark5
+pmark6
+Items2
+zxc
+f10
+f8
+f9
+leaves2
+leaves1
+fan
+rope
+web
+web2
+gravefill
+f11
+f12
+f13
+fg
+emp
+r3
+m1
+m2
+coffin
+candlesbg
+d2
+d1
+d4
+d3
+candlesfg
+dark
+fireclip
+acid
+freezegun
+lightning
+btn2
+btn5
+btn3
+btn1
+btn4
+acidglow
+iceberg
+chute2
+chute1
+f14
+f15
+_parent.txtMinutes
+_parent.txtSeconds
+59
+_parent.txtSeconds2
+_parent.displayFrame
+loop
+You started playing on16/1/2010, 21:45:49so it took you46 hours, 49 minutes and 5 secondsto complete.
+txttime
+357_spin
+API Connector (NewgroundsAPI)
+Flop
+LE enlarge ani
+LE plat 2
+LE plat C
+LE wall 2
+LE wall C
+NewgroundsAPIAsset_Connection_Error
+NewgroundsAPIAsset_Login_Warning
+NewgroundsAPIAsset_Medal_Icon_Placeholder
+NewgroundsAPIAsset_Medal_Popup
+NewgroundsAPIAsset_big_popup_background
+NewgroundsAsset_Illegal_Host
+NewgroundsAsset_New_Version_Available
+RPG trail
+__Packages.com.newgrounds.API
+__Packages.com.newgrounds.APIError
+__Packages.com.newgrounds.APIEvent
+__Packages.com.newgrounds.APIEventDispatcher
+__Packages.com.newgrounds.Bridge
+__Packages.com.newgrounds.Medal
+__Packages.com.newgrounds.SaveFile
+__Packages.com.newgrounds.SaveGroup
+__Packages.com.newgrounds.SaveGroupQuery
+__Packages.com.newgrounds.Score
+__Packages.com.newgrounds.ScoreBoard
+__Packages.com.newgrounds.ValidationTools
+__Packages.com.newgrounds.components.APIConnector
+__Packages.com.newgrounds.encoders.BaseN
+__Packages.com.newgrounds.encoders.ImageScanner
+__Packages.com.newgrounds.encoders.JSON
+__Packages.com.newgrounds.encoders.LZW
+__Packages.com.newgrounds.encoders.LZW2
+__Packages.com.newgrounds.encoders.MD5
+__Packages.com.newgrounds.encoders.RC4
+__Packages.com.newgrounds.encoders.SerialXML
+achievement cell
+achievement get
+achievement sign
+acid bubble
+acid splash
+animal big 1
+animal big 2
+animal big 3
+animal die 1
+animal die 2
+animal die 3
+animal fall 1
+animal fall 2
+animal fall 3
+animal grunt 1
+animal grunt 2
+animal grunt 3
+animal grunt 4
+animal grunt 5
+animal hit 1
+animal hit 2
+animal hit 3
+animal hit 4
+animal hit 5
+animal laugh 1
+animal laugh 2
+animal laugh 3
+animal win 1
+animal win 2
+animal win 3
+anvil drop
+arrow 1
+arrow 2
+arrow 3
+back
+bbhelp
+beepy
+bg icon
+blood
+blow dart fire
+blow dart1
+blow dart2
+body part
+boing
+bomb impact
+boost dust
+bowling ball hit
+bowling ball impact
+bowling ball roll
+bubble
+button hover
+canon ball
+canon ball blast
+car crash 1
+car crash 2
+car crash 3
+car crash 4
+castle arrow
+cat
+cbd
+chaingun barrel
+chainsaw idle
+chainsaw loop
+chainsaw rev
+chainsaw snd
+chainsaw snd 2
+cheer 1
+cheer 2
+cheer 3
+cheer loop
+chicken cluck 1
+chicken feather
+chicken loud 1
+chicken loud 2
+chicken loud 3
+col spawn
+count down beep
+cow
+cow moo 1
+cow moo 2
+cow moo 3
+cows rumble
+crate
+crate appear
+crate break 1
+crate break 2
+crate break 3
+crate break 4
+crate break 5
+crate break 6
+crate impact
+crate smash
+credits
+crossbow bolt fire
+crossbow fire1
+crossbow fire2
+darkenergy explosion
+darkenergy fire
+darkenergy fire trail
+darkenergy sparks
+darkenergyglow
+dash trail
+deathmatch
+decoy crate deploy
+doors close
+doors close snd
+drop basic
+drop splosh
+drop thud
+egg
+egg smash 1
+egg smash 2
+egged
+electric hum
+electric zap 1
+electric zap 2
+electric zap 3
+end dust
+explosion 1
+explosion 2
+explosion 3
+explosion 4
+explosion 5
+explosion blast
+explosion flame
+explosion line
+explosion line white
+factory crate
+finalBossPop
+fire particle
+flame snd
+flick
+fork
+frame rate
+freeze particle
+frozen
+fuse
+getcode
+ghost
+gruff big 1
+gruff big 2
+gruff big 3
+gruff die 1
+gruff die 2
+gruff die 3
+gruff fall 1
+gruff fall 2
+gruff fall 3
+gruff grunt 1
+gruff grunt 2
+gruff grunt 3
+gruff grunt 4
+gruff grunt 5
+gruff hit 1
+gruff hit 2
+gruff hit 3
+gruff hit 4
+gruff laugh 1
+gruff laugh 2
+gruff laugh 3
+gruff win 1
+gruff win 2
+gruff win 3
+hatch open
+hm loop
+hm trail
+ice smash
+ice smash snd
+importbox
+intro 1
+intro 10
+intro 11
+intro 12
+intro 13
+intro 14
+intro 15a
+intro 15b
+intro 2
+intro 3
+intro 4
+intro 5
+intro 6
+intro 7
+intro 8
+intro 9
+invincible
+invincible pu
+item weapon
+kid big 1
+kid big 2
+kid big 3
+kid die 1
+kid die 2
+kid die 3
+kid fall 1
+kid fall 2
+kid fall 3
+kid grunt 1
+kid grunt 2
+kid grunt 3
+kid grunt 4
+kid grunt 5
+kid hit 1
+kid hit 2
+kid hit 3
+kid hit 4
+kid hit 5
+kid laugh 1
+kid laugh 2
+kid laugh 3
+kid win 1
+kid win 2
+kid win 3
+lab fire laser
+laser fire
+lava hazard
+lava rock 1
+lava rock 2
+lava rock 3
+lava splash
+le plat
+le wall
+leaf
+level box enlarge
+llib
+loop 1
+loop 10
+loop 11
+loop 12
+loop 13
+loop 14
+loop 15a
+loop 15b
+loop 2
+loop 3
+loop 4
+loop 5
+loop 6
+loop 7
+loop 8
+loop 9
+male big 1
+male big 2
+male big 3
+male die 1
+male die 2
+male die 3
+male fall 1
+male fall 2
+male fall 3
+male grunt 1
+male grunt 2
+male grunt 3
+male grunt 4
+male grunt 5
+male hit 1
+male hit 2
+male hit 3
+male hit 4
+male hit 5
+male laugh 1
+male laugh 2
+male laugh 3
+male win 1
+male win 2
+male win 3
+mallet smash
+menu loop
+menu select 1
+metal impact heavy 1
+metal impact heavy 2
+metal impact light 1
+metal impact light 2
+metal impact light 3
+metal impact medium 1
+metal impact medium 2
+meteors
+minigun 1
+minigun end
+minigun start
+mochi
+mochicounter
+more deathmatch options
+motion trail
+motion trail clip
+mouse trap trap
+multikill
+music control
+netted
+ninja star
+ninja star hit
+offScreen
+on fire
+p stats
+p stats whole
+paralyzed
+part list
+part list button
+pause screen
+pl_shell1
+pl_shell2
+pl_shell3
+plank hit
+player customize box
+player intro1
+player intro2
+player intro3
+player intro4
+player intro5
+player intro6
+playerDelay
+playerPop
+plunger get
+plunger time numbers
+poison
+pop name line
+porter fire
+porter sparkle
+power up
+press esc
+pu snd
+punch 1
+punch 2
+punch big
+rage
+rage ani
+rage punch 1
+rage punch 2
+rage punch 3
+rage ring
+rage shake
+rage shock glow
+rake smash
+raygun fire
+rico 1
+rico 2
+rico 3
+rifle1 load
+screen shot
+select
+shatter
+shell 1
+shell 2
+shell 3
+shield hit
+shield hit 1
+shield hit 2
+shield hit 3
+shock
+shock2
+shrapnel
+slash 1
+slash 2
+slash 3
+slingshot rock
+slingshot rock impact
+snide big 1
+snide big 2
+snide big 3
+snide die 1
+snide die 2
+snide die 3
+snide fall 1
+snide fall 2
+snide fall 3
+snide grunt 1
+snide grunt 2
+snide grunt 3
+snide grunt 4
+snide grunt 5
+snide hit 1
+snide hit 2
+snide hit 3
+snide hit 4
+snide hit 5
+snide laugh 1
+snide laugh 2
+snide laugh 3
+snide win 1
+snide win 2
+snide win 3
+space spawn
+spear throw
+speechbubble
+speed flame
+squash
+sshell1
+sshell2
+sshell3
+start invincible
+station part
+stats slot
+survival display
+sword
+sword stab
+taser fire
+taser spark1
+taser spark2
+taser spark3
+taser sparks
+tear
+teleripple
+tire impact
+town car piece
+town cars
+trident hit
+trident throw
+ufo2
+uzi load
+vs char
+vs weapon
+water
+wind 1
+wind 2
+window
+windup punch
+wkw attach
+zombie hole
+zombie pop 1
+zombie pop 2
