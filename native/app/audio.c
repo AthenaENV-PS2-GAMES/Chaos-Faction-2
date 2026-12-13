@@ -1140,9 +1140,11 @@ int audio_warm_music_step(const char *set_name, int index, uint32_t deadline) {
         if (index == 0) clear_prepared_tracks();
         track_path(sids[index], path, sizeof path);
         warm_prep_t0 = cf2_now_ms();
-        warm_prep = athena_sound_prepare_begin(path, NULL);
+        int err = 0;
+        warm_prep = athena_sound_prepare_begin(path, &err);
         if (!warm_prep) {
-            cf2_tour_log("CF2_WARMMUSIC sid=%d index=%d ok=0\n", sids[index], index);
+            cf2_tour_log("CF2_WARMMUSIC sid=%d index=%d ok=0 err=%s used=%u\n", sids[index], index,
+                         athena_sound_result_code(err), (unsigned)athena_sound_stream_preload_used());
             return 0;
         }
     }

@@ -518,7 +518,7 @@ static int intro_draw(void) {
         if (now - last_pos >= 2000) {   /* how far the decoder is behind the game's clock */
             last_pos = now;
             cf2_tour_log("CF2_INTRO_POS picture=%d due=%d ended=%d\n", athena_video_get_current_frame(intro_video),
-                         (int)(clock * 30 / 1000), (int)athena_video_is_ended(intro_video));
+                         (int)(clock * athena_video_get_fps(intro_video) / 1000.0f), (int)athena_video_is_ended(intro_video));
         }
     }
     athena_video_draw(intro_video, 0, 0, 640, 448);
