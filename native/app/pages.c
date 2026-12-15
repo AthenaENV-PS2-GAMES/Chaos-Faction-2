@@ -545,14 +545,30 @@ static Str *pending_warm;
 static int match_loaded;   /* this match already had its loading step */
 __attribute__((weak)) void audio_process(void) {}
 
+__attribute__((weak)) float audio_warm_music_fraction(void) { return 0; }
+__attribute__((weak)) float audio_warm_sfx_fraction(void) { return 0; }
+__attribute__((weak)) void cf2_loading_progress(float f) { (void)f; }
+
+/* Loading bar: the level's music 40% (two tracks), the pages 20%, the sounds 40%. */
+static float warm_fraction(void) {
+    if (!wq.g) return 1.0f;
+    if (wq.music >= 0) return 0.2f * (float)wq.music + 0.2f * audio_warm_music_fraction();
+    if (wq.stage == 0) return 0.4f + 0.2f * (wq.nw ? (float)wq.i / (float)wq.nw : 1.0f);
+    if (wq.stage <= 2) return 0.6f + 0.25f * audio_warm_sfx_fraction();
+    return wq.stage < 5 ? 0.85f + 0.15f * audio_warm_sfx_fraction() : 1.0f;
+}
+
 static void warm_block(void) {
-    uint32_t t0 = cf2_now_ms();
+    uint32_t t0 = cf2_now_ms(), drawn = 0;
     match_loaded = 1;
     cf2_tour_log("CF2_LOADING begin %s\n", wq.g->s);
+    cf2_loading_progress(0.0f);
     while (wq.g && cf2_now_ms() - t0 < 60000) {
-        warm_step(1000);
+        warm_step(120);
         audio_process();
         if (audio_warm_waiting()) usleep(1000);
+        /* each draw is two flips: not more than four a second */
+        if (wq.g && cf2_now_ms() - drawn >= 250) { cf2_loading_progress(warm_fraction()); drawn = cf2_now_ms(); }
     }
     if (wq.g) { free(wq.want); memset(&wq, 0, sizeof wq); wq_set = UNDEF; audio_warm_music_reset(); }
     cf2_tour_log("CF2_LOADING end ms=%u\n", (unsigned)(cf2_now_ms() - t0));

@@ -71,9 +71,13 @@ static struct { int sid, intro; char key[16]; } tracks[64];
 static int n_tracks;
 static int next_track[4096];
 #if HAS_AUDIO
-typedef struct { AthenaSfx *sfx; float used; int pinned; } CacheE;
+/* ee: the engine keeps the sample's data in EE RAM, so it can leave SPU2 memory on its own (the engine drops it from
+   the top to make room) and go back at its next play without the disc. wanted: the last match load that listed it. */
+typedef struct { AthenaSfx *sfx; float used; int pinned, ee, wanted; } CacheE;
+static int warm_gen;
 static CacheE *cache[4096];
-static int order[512], n_order;   /* load order: audsrv reclaims SPU2 memory only from the top */
+static int order[512], n_order;   /* load order of the file-backed samples: audsrv reclaims SPU2 memory only from the
+                                     top (the EE-backed ones are not listed: the engine manages their SPU2 copy) */
 static AthenaSoundStream *stream;
 static char stream_key[32];
 static int stream_vol = -1;
@@ -306,8 +310,8 @@ static int read_sfx_range(int pack, uint32_t offset, uint8_t *data, size_t size)
     return 1;
 }
 
-static int keep_sample(int sid, AthenaSfx *sfx, int pinned) {
-    if (n_order == sizeof(order) / sizeof(order[0])) {
+static int keep_sample(int sid, AthenaSfx *sfx, int pinned, int ee) {
+    if (!ee && n_order == sizeof(order) / sizeof(order[0])) {
         athena_sfx_destroy(sfx);
         return 0;
     }
@@ -319,10 +323,42 @@ static int keep_sample(int sid, AthenaSfx *sfx, int pinned) {
     e->sfx = sfx;
     e->used = now();
     e->pinned = pinned;
+    e->ee = ee;
+    e->wanted = warm_gen;
     cache[sid] = e;
-    order[n_order++] = sid;
+    if (!ee) order[n_order++] = sid;
     count.loads++;
     return 1;
+}
+
+static int sfx_playing(int sid);
+
+/* drops the longest unused EE copy that the current match did not list; 0 when there is none */
+static int drop_unwanted(void) {
+    int victim = -1;
+    for (int sid = 0; sid < MAX_SID; sid++) {
+        CacheE *e = cache[sid];
+        if (!e || !e->ee || e->wanted == warm_gen || sfx_playing(sid)) continue;
+        if (victim < 0 || e->used < cache[victim]->used) victim = sid;
+    }
+    if (victim < 0) return 0;
+    athena_sfx_destroy(cache[victim]->sfx);
+    free(cache[victim]);
+    cache[victim] = NULL;
+    count.evicted++;
+    return 1;
+}
+
+/* An EE-backed sample from a read buffer: uploaded now (upload) when SPU2 has room, otherwise at its first play. When
+   the EE budget is full, older levels' effects make room if `replace`. */
+static int keep_memory(int sid, const void *data, size_t size, int upload, int replace) {
+    for (;;) {
+        int result = ATHENA_SOUND_OK;
+        AthenaSfx *sfx = upload ? athena_sfx_load_memory(data, size, &result) : athena_sfx_cache_memory(data, size, &result);
+        if (sfx) return keep_sample(sid, sfx, 0, 1);
+        if (upload && result == ATHENA_SOUND_ERR_SPU_MEMORY) { upload = 0; continue; }
+        if (result != ATHENA_SOUND_ERR_MEMORY || !replace || !drop_unwanted()) return 0;
+    }
 }
 
 static int load_sample(int sid, int pinned) {
@@ -363,7 +399,7 @@ static int load_sample(int sid, int pinned) {
         printf("CF2_AUDIO load %d %s %s\n", sid, athena_sound_result_code(result), athena_sound_error_detail());
         return 0;
     }
-    return keep_sample(sid, sfx, pinned);
+    return keep_sample(sid, sfx, pinned, 0);
 }
 
 static int sfx_playing(int sid) {
@@ -436,6 +472,7 @@ static void voice_on_now(Inst *in) {
     athena_sfx_set_volume(e->sfx, (int)lroundf(effective_volume(in->clip)));
     athena_sfx_set_pan(e->sfx, (int)lroundf(fmaxf(-100, fminf(100, effective_pan(in->clip)))));
     in->channel = athena_sfx_play(e->sfx, -1);
+    if (cf2_diag && in->channel < -1) printf("CF2_PLAYFAIL sid=%d %s\n", in->sid, athena_sound_result_code(in->channel));
     if (in->channel >= 0) count.plays++;
     else { count.busy++; in->channel = -1; }
 #else
@@ -891,14 +928,11 @@ static int read_on_pool(int sid) {
         AthenaJobState st = athena_job_state(job, &res);
         if (st == ATHENA_JOB_RUNNING) return 0;
         int s = job_sid;
-        if (st == ATHENA_JOB_DONE && !cache[s] && n_order < (int)(sizeof(order) / sizeof(order[0])) &&
-            (spu_free() >= (uint32_t)info[s].bytes + 64 || evict_for((uint32_t)info[s].bytes + 64))) {
+        if (st == ATHENA_JOB_DONE && !cache[s]) {
             WRead *r = athena_job_data(job);
-            int lr = 0;
             uint32_t t0 = cf2_now_ms();
-            AthenaSfx *sfx = athena_sfx_load_memory(r->buf, r->size, &lr);
+            keep_memory(s, r->buf, r->size, 1, 1);
             if (cf2_diag) printf("CF2_ONDEMAND sid=%d bytes=%u upload_ms=%u\n", s, (unsigned)r->size, (unsigned)(cf2_now_ms() - t0));
-            if (sfx) keep_sample(s, sfx, 0);
             loaded_this_tick = 1;
         }
         athena_job_release(job);
@@ -932,7 +966,13 @@ void audio_warm_begin(V sids, int extra) {
     rq.active = rq.m = rq.i = 0;   /* a new warm drops a RAM pass still running */
     wq.extra = extra;
     wq.sids = sids;
+    if (!extra) warm_gen++;
+    athena_sfx_set_ee_budget(SFX_EE_BUDGET);
     if (sids.tag != V_OBJ) return;
+    for (uint32_t i = 0; i < sids.o->len; i++) {
+        int sid = rt_toint32(sids.o->elems[i]);
+        if (sid >= 0 && sid < MAX_SID && cache[sid]) cache[sid]->wanted = warm_gen;
+    }
     if (!extra) {
         /* pop every unpinned silent sample on top of the stack so the match set gets their room */
         while (n_order) {
@@ -952,6 +992,20 @@ void audio_warm_begin(V sids, int extra) {
         wq.todo[wq.n++] = sid;
     }
     if (has_pak) qsort(wq.todo, (size_t)wq.n, sizeof(int), cmp_pak);
+}
+
+/* Engine B10: this match's effects that are only in EE RAM go to SPU2 now, behind the loading bar, instead of at their
+   first play in the fight (a DMA to the IOP). Only when the room is clear of the reserve: an upload never has to drop
+   another sample, so a failure just leaves the copy to its first play as before. */
+static int uploaded_early;
+static void upload_wanted(void) {
+    for (int sid = 0; sid < MAX_SID; sid++) {
+        CacheE *e = cache[sid];
+        if (!e || !e->ee || e->wanted != warm_gen || athena_sfx_is_resident(e->sfx)) continue;
+        if (spu_free() < (uint32_t)info[sid].bytes + 160u * 1024u) continue;
+        if (athena_sfx_upload(e->sfx) == ATHENA_SOUND_OK) uploaded_early++;
+    }
+    cf2_tour_log("CF2_SFXUPLOAD early=%d spuFree=%u\n", uploaded_early, (unsigned)spu_free());
 }
 
 /* Loads until cf2_now_ms() reaches deadline; returns the samples loaded, and sets *done when the set is complete. */
@@ -979,16 +1033,14 @@ int audio_warm_continue(uint32_t deadline, int *done) {
         }
         if (!wring_n) break;
         int sid = wring[0].sid;
-        if (spu_free() < (uint32_t)info[sid].bytes + 96 * 1024) { wring_reset(); wq.i = wq.n; wq_sub = wq.n; break; }
+        int room = spu_free() >= (uint32_t)info[sid].bytes + 96 * 1024;   /* else kept in EE RAM only */
         if (wring[0].job) {
             int res = 0;
             AthenaJobState st = athena_job_state(wring[0].job, &res);
             if (st == ATHENA_JOB_RUNNING) { warm_waiting = 1; return loaded; }
             if (st == ATHENA_JOB_DONE && !cache[sid]) {
                 WRead *r = athena_job_data(wring[0].job);
-                int lr = 0;
-                AthenaSfx *sfx = athena_sfx_load_memory(r->buf, r->size, &lr);
-                if (sfx) loaded += keep_sample(sid, sfx, 0);
+                loaded += keep_memory(sid, r->buf, r->size, room, 1);
             }
             athena_job_release(wring[0].job);
         } else {
@@ -1010,8 +1062,6 @@ int audio_warm_continue(uint32_t deadline, int *done) {
             }
             for (int i = 0; i < n_unfit && m < 1024; i++) if (!cache[unfit[i]]) rq.todo[m++] = unfit[i];
             qsort(rq.todo, (size_t)m, sizeof(int), cmp_pak);
-            /* every sample read here keeps an EE copy (the engine's default budget, 2 MB, left the last weapons out) */
-            athena_sfx_set_ee_budget(SFX_EE_BUDGET);
             /* then every effect not in the level's lists (voices are pinned since boot), in pack order */
             int wanted = m;
             for (int sid = 0; sid < MAX_SID && m < 1024; sid++) {
@@ -1029,6 +1079,7 @@ int audio_warm_continue(uint32_t deadline, int *done) {
         if (!ram_cache_step(deadline)) return loaded;
         rq.active = 0;
         n_unfit = 0;
+        upload_wanted();
     } else {
         /* the set's own sounds that did not fit: kept for the RAM pass of the extra call */
         n_unfit = 0;
@@ -1083,8 +1134,7 @@ static int ram_cache_step(uint32_t deadline) {
             if (cache[sid]) continue;
             size = info[sid].pak_size;
             if (ready && (rq.i < rq.wanted || athena_system_get_free_memory_native() > RAM_FREE_FLOOR + size)) {
-                AthenaSfx *sample = athena_sfx_cache_memory(data + (info[sid].pak_off - start), size, NULL);
-                if (sample && keep_sample(sid, sample, 0)) {
+                if (keep_memory(sid, data + (info[sid].pak_off - start), size, 0, rq.i < rq.wanted)) {
                     rq.used += size;
                     rq.count++;
                     continue;
@@ -1126,10 +1176,12 @@ static int level_music(const char *set_name, int sids[2]) {
    (2.1 MB of PCM from USB), a freeze on the controls screen or, when the warm was late, at the match start. */
 static AthenaSoundPreparation *warm_prep;
 static uint32_t warm_prep_t0;
+static int warm_prep_job;   /* the read runs on a job thread */
 
 void audio_warm_music_reset(void) {
     athena_sound_prepare_destroy(warm_prep);
     warm_prep = NULL;
+    warm_prep_job = 0;
 }
 
 int audio_warm_music_step(const char *set_name, int index, uint32_t deadline) {
@@ -1140,29 +1192,47 @@ int audio_warm_music_step(const char *set_name, int index, uint32_t deadline) {
         if (index == 0) clear_prepared_tracks();
         track_path(sids[index], path, sizeof path);
         warm_prep_t0 = cf2_now_ms();
-        int err = 0;
-        warm_prep = athena_sound_prepare_begin(path, &err);
+        warm_prep = athena_sound_prepare_begin(path, NULL);
         if (!warm_prep) {
-            cf2_tour_log("CF2_WARMMUSIC sid=%d index=%d ok=0 err=%s used=%u\n", sids[index], index,
-                         athena_sound_result_code(err), (unsigned)athena_sound_stream_preload_used());
+            cf2_tour_log("CF2_WARMMUSIC sid=%d index=%d ok=0\n", sids[index], index);
             return 0;
         }
+        /* The read runs on a job thread (engine B11), so the loading bar keeps drawing. ERR_THREAD leaves the
+           old behaviour: every step() reads a chunk itself. */
+        warm_prep_job = athena_sound_prepare_start(warm_prep) == ATHENA_SOUND_OK;
     }
     for (;;) {
-        /* 8 KB, not the 16 KB maximum: on the console a 16 KB USB read blocks ~27 ms (r7), a whole 30 fps frame */
-        int r = athena_sound_prepare_step(warm_prep, 8192);
+        /* the 16 KB maximum: this runs behind the loading screen, where the cost is one USB round trip per read (with
+           8 KB, from the time this ran during play, the music took 40% longer on the console: r8) */
+        int r = athena_sound_prepare_step(warm_prep, ATHENA_DISC_READ_CHUNK);
         if (r) {
             athena_sound_stream_destroy(prepared_tracks[index]);
             prepared_tracks[index] = athena_sound_prepare_take(warm_prep);
             prepared_sids[index] = prepared_tracks[index] ? sids[index] : 0;
             athena_sound_prepare_destroy(warm_prep);
             warm_prep = NULL;
+            warm_prep_job = 0;
             cf2_tour_log("CF2_WARMMUSIC sid=%d index=%d ok=%d ms=%u\n", sids[index], index, prepared_tracks[index] != NULL,
                          (unsigned)(cf2_now_ms() - warm_prep_t0));
             return 0;
         }
         if ((int32_t)(cf2_now_ms() - deadline) >= 0) return 1;
+        if (warm_prep_job) usleep(1000);   /* the job is reading: nothing to do until it finishes */
     }
+}
+
+/* Fraction (0..1) of the music track being read; 0 when none. For the loading bar. */
+float audio_warm_music_fraction(void) {
+    size_t loaded = 0, total = 0;
+    if (!warm_prep) return 0.0f;
+    athena_sound_prepare_progress(warm_prep, &loaded, &total);
+    return total ? (float)loaded / (float)total : 0.0f;
+}
+
+/* Fraction (0..1) of the sound passes (the level's set, then the RAM pass). */
+float audio_warm_sfx_fraction(void) {
+    if (rq.active && rq.m) return (float)rq.i / (float)rq.m;
+    return wq.n ? (float)wq.i / (float)wq.n : 0.0f;
 }
 
 int audio_warm_music_track(const char *set_name, int index) {

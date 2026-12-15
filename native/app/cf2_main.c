@@ -447,6 +447,9 @@ static void boot_progress(float f) {
     }
 }
 
+/* The loading bar before a match (pages.c warm_block), in the boot bar's style. */
+void cf2_loading_progress(float f) { boot_progress(f); }
+
 /* the boot bar's two long steps: the page pack (0.2-0.75) and the boot sounds (0.75-1) */
 static void boot_pak_progress(float f) { boot_progress(0.2f + 0.55f * f); }
 static void boot_sound_progress(float f) { boot_progress(0.75f + 0.25f * f); }
