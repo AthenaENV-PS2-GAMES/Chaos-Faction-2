@@ -112,6 +112,7 @@ void cf2_tour_log(const char *format, ...) {
 static int have_tour;
 extern uint32_t fs_blur_captures, fs_blur_captures_alpha;
 extern uint32_t rs_quads, rs_batches, rs_render_cyc, rs_submit_cyc, rs_frames, rs_brk_page, rs_brk_add, rs_brk_full;
+unsigned cf2_warm_flags;
 int cf2_diag;   /* periodic CF2_PERF/AUDIO/PAGES and CF2_SLOWSND lines: test runs (cf2_tour.txt) only */
 static struct { int pads[CF2_LOCAL_PLAYERS]; float mx, my; int click, release; } inj;
 
@@ -621,7 +622,17 @@ int athena_main(int argc, char **argv) {
     V settings_frame = rt_get(vobj(sprite_labels(CL(root)->sp)), rt_atomz("settings"));
     have_tour = load_tour();
     cf2_diag = have_tour;
-    if (have_tour && !athena_disc_io_path(BASE)) {
+    /* assets/cf2_flags.txt (diagnosis, never shipped): a number, bit 1 = no background music read, 2 = no loading bar,
+       4 = no early SFX upload. Its presence also turns on zone3.log (the loading stage is logged there). */
+    int have_flags = 0;
+    {
+        char fpath[128];
+        size_t flen;
+        snprintf(fpath, sizeof fpath, "%scf2_flags.txt", BASE);
+        char *ftxt = (char *)cf2_read_file(fpath, &flen);
+        if (ftxt) { cf2_warm_flags = (unsigned)strtoul(ftxt, NULL, 10); have_flags = 1; free(ftxt); }
+    }
+    if ((have_tour || have_flags) && !athena_disc_io_path(BASE)) {
         FILE *f = fopen("zone3.log", "w");   /* truncate; cf2_tour_log appends line by line */
         if (f) {
             fclose(f);

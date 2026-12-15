@@ -14,6 +14,7 @@ extern int cf2_diag;
 #include <string.h>
 
 int js_json_parse(const char *s, size_t n, V *out);
+extern unsigned cf2_warm_flags;   /* cf2_main.c: assets/cf2_flags.txt */
 
 extern float player_clock;
 
@@ -999,6 +1000,7 @@ void audio_warm_begin(V sids, int extra) {
    another sample, so a failure just leaves the copy to its first play as before. */
 static int uploaded_early;
 static void upload_wanted(void) {
+    if (cf2_warm_flags & 4) return;
     for (int sid = 0; sid < MAX_SID; sid++) {
         CacheE *e = cache[sid];
         if (!e || !e->ee || e->wanted != warm_gen || athena_sfx_is_resident(e->sfx)) continue;
@@ -1199,7 +1201,7 @@ int audio_warm_music_step(const char *set_name, int index, uint32_t deadline) {
         }
         /* The read runs on a job thread (engine B11), so the loading bar keeps drawing. ERR_THREAD leaves the
            old behaviour: every step() reads a chunk itself. */
-        warm_prep_job = athena_sound_prepare_start(warm_prep) == ATHENA_SOUND_OK;
+        warm_prep_job = !(cf2_warm_flags & 1) && athena_sound_prepare_start(warm_prep) == ATHENA_SOUND_OK;
     }
     for (;;) {
         /* the 16 KB maximum: this runs behind the loading screen, where the cost is one USB round trip per read (with
@@ -1217,7 +1219,15 @@ int audio_warm_music_step(const char *set_name, int index, uint32_t deadline) {
             return 0;
         }
         if ((int32_t)(cf2_now_ms() - deadline) >= 0) return 1;
-        if (warm_prep_job) usleep(1000);   /* the job is reading: nothing to do until it finishes */
+        if (warm_prep_job) {
+            /* a job that has not finished in 20 s is abandoned (the track then streams from the disc in the match) */
+            if (cf2_now_ms() - warm_prep_t0 > 20000) {
+                cf2_tour_log("CF2_WARMMUSIC sid=%d index=%d TIMEOUT\n", sids[index], index);
+                audio_warm_music_reset();
+                return 0;
+            }
+            usleep(1000);   /* the job is reading: nothing to do until it finishes */
+        }
     }
 }
 
